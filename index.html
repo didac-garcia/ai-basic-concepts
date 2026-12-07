@@ -43,9 +43,6 @@ button:focus-visible,.node:focus-visible{outline:3px solid var(--red);outline-of
 .frame.agentf{border:2px dashed var(--grey)}.frame.agentf span{color:var(--ink)}
 .stage.loopstep [data-loop].past{opacity:1}.stage.loopstep .edges g[data-loop] .dot{opacity:1}
 .frame.agentf.on{border-color:var(--red)}.frame.agentf.on span{color:var(--red)}
-.loopnote{position:absolute;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;color:var(--grey);transition:opacity .3s,color .3s}
-.loopnote b{font-size:40px;line-height:1;font-weight:400}.loopnote small{font-size:14px;line-height:1.35}
-.loopnote.on{color:var(--red)}
 .mini{display:flex;gap:6px;margin-top:6px}.mini span{font-size:12px;line-height:1.2;border:1.5px solid var(--line);padding:3px 6px}
 .node{position:absolute;z-index:1;background:var(--card);border:2px solid var(--ink);padding:8px 12px;cursor:pointer;display:flex;flex-direction:column;justify-content:center;transition:opacity .3s,border-color .3s,box-shadow .3s}
 .node b{font-size:17px;line-height:1.15;font-weight:700}
@@ -149,7 +146,6 @@ dt.hl,dd.hl{color:var(--red)}
     { x: 362, y: 44, w: 598, h: 632, s: 5, cls: "agentf", t: "Agente (Claude Code, modo Agent de Cursor)" }
   ];
   const AF = FRAMES[2];
-  const LOOP_NOTE = { x: 720, y: 110, w: 220, h: 150, s: 5, t: "Repite el bucle hasta que el modelo puede responder sin pedir más herramientas." };
   const CTX_ITEMS = [["Tus mensajes", 2], ["Respuestas anteriores", 1], ["Memoria", 3], ["AGENTS.md", 3], ["Skills en uso", 4], ["Lo que devuelven los MCP", 4]];
   const cy = (n) => n.y + n.h / 2, cx = (n) => n.x + n.w / 2;
   const right = (n) => n.x + n.w, bottom = (n) => n.y + n.h;
@@ -174,7 +170,6 @@ dt.hl,dd.hl{color:var(--red)}
   const stage = document.getElementById("stage"), svg = document.getElementById("edges");
   const box = (n) => `left:${n.x}px;top:${n.y}px;width:${n.w}px;height:${n.h}px`;
   stage.insertAdjacentHTML("beforeend", FRAMES.map((f) => `<div class="frame${f.cls ? " " + f.cls : ""}" data-s="${f.s}" style="${box(f)}"><span>${esc(f.t)}</span></div>`).join(""));
-  stage.insertAdjacentHTML("beforeend", `<div class="loopnote" data-s="${LOOP_NOTE.s}" style="${box(LOOP_NOTE)}"><b aria-hidden="true">↻</b><small>${esc(LOOP_NOTE.t)}</small></div>`);
   stage.insertAdjacentHTML("beforeend", Object.entries(N).map(([k, n]) => {
     if (k === "contexto") {
       return `<div class="node ctx" id="n-contexto" data-k="contexto" data-s="1" tabindex="0" style="${box(n)}"><b style="font-size:24px;font-weight:800;font-stretch:112%">Contexto</b><small>lo que la IA tiene delante en esta conversación</small><ul>${CTX_ITEMS.map(([t, s]) => `<li data-s="${s}">${esc(t)}</li>`).join("")}</ul><div class="meter"><i></i><small>Espacio limitado: si se llena, empeora</small></div></div>`;
