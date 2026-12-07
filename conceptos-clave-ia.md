@@ -1,0 +1,31 @@
+# Conceptos clave de IA
+
+Dec 7, 2026 · @Dídac
+
+## Fundamentos
+
+- **Modelo:** el "cerebro" que responde. Unos son más potentes; otros, más rápidos y baratos. Cada modelo tiene su carácter: proactividad, verbosidad.
+- **Contexto:** todo lo que la IA tiene delante en una conversación. Es limitado; si se llena, empeora.
+- **Alucinación:** cuando la IA se inventa algo con seguridad. Por eso hay que verificar.
+
+## Comunicarse con la IA
+
+- **Prompt:** la petición. Mejor con contexto, objetivo, formato y ejemplos.
+- **Feedback:** corregir lo que falla en vez de empezar de cero.
+- **Conversación nueva:** empezar limpio para no arrastrar contexto viejo.
+
+## Contexto persistente
+
+- **Memoria:** lo que la IA recuerda de ti entre conversaciones.
+- **AGENTS.md:** el contexto del proyecto, compartido por todo el equipo.
+
+## Capacidades
+
+- **MCP:** conector que permite a la IA trabajar en otra aplicación, como Jira.
+- **Skill:** instrucciones guardadas para hacer un tipo de tarea siempre igual. Como una función: puede tener parámetros de entrada y retorna una salida.
+
+## Trabajo autónomo
+
+- **Agente:** la IA trabajando en varios pasos por su cuenta.
+- **Subagente:** un agente que delega una parte del trabajo en otro.
+- **Tareas programadas:** ejecuciones automáticas a una hora fija.

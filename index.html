@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa de conceptos de IA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
+<style>
+/* VOICE: clear teaching board for a live session; calm, exact, no decoration.
+   IDEA: a Swiss transit map: every concept is a stop, every arrow a labelled route into the model.
+   PICTURE: one fixed-geometry stage (1280x740) with HTML stops and an SVG route layer, revealed section by section.
+   COLOUR and TYPE: white / black / one grey, signal red only for the section being explained; Archivo.
+   LAYOUT: title + section tabs, the map full width, definitions of the current section underneath. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--grey:light-dark(#8a8a8a,#8f8f8f);--line:light-dark(#d6d6d6,#333);--card:light-dark(#fff,#161616);--red:light-dark(#e4002b,#ff3355);--redbg:light-dark(#fff1f3,#2a0d13)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1360px;margin:0 auto}
+header{border-top:6px solid var(--ink);padding-top:18px}
+h1{font-size:clamp(30px,4vw,48px);line-height:1.05;font-stretch:112%;font-weight:800;margin:0 0 6px;text-wrap:balance}
+.sub{margin:0;color:var(--grey);max-width:68ch}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:22px 0 14px}
+nav button,.ctl button{font:600 15px/1 Archivo,Arial,sans-serif;min-height:44px;padding:0 16px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;border-radius:0}
+nav button[aria-current=step]{background:var(--ink);color:var(--bg)}
+nav button:hover,.ctl button:hover{border-color:var(--red)}
+button:focus-visible,.node:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.wrap{position:relative;width:100%;overflow:hidden}
+.stage{position:absolute;left:0;top:0;width:1280px;height:740px;transform-origin:0 0}
+.edges{position:absolute;inset:0;width:1280px;height:740px;pointer-events:none;z-index:0;color:var(--ink)}
+.edges path{fill:none;stroke:var(--ink);stroke-width:2;marker-end:url(#a-ink);transition:stroke .3s,opacity .3s}
+.edges path.dash{stroke-dasharray:6 5}
+.edges path.both{marker-start:url(#a-ink-s)}
+.edges text{font:500 13px Archivo,Arial,sans-serif;fill:var(--grey);transition:opacity .3s}
+.edges .dot{fill:var(--red);opacity:0}
+.edges g.on path{stroke:var(--red);marker-end:url(#a-red)}
+.edges g.on path.both{marker-start:url(#a-red-s)}
+.edges g.on text{fill:var(--red)}
+.edges g.on .dot{opacity:1}
+.edges g.past{opacity:.4}.edges g.future{opacity:.06}
+.frame{position:absolute;border:1.5px solid var(--line);z-index:0;transition:opacity .3s}
+.frame span{position:absolute;left:12px;top:8px;font:700 13px Archivo,Arial,sans-serif;color:var(--grey)}
+.node{position:absolute;z-index:1;background:var(--card);border:2px solid var(--ink);padding:8px 12px;cursor:pointer;display:flex;flex-direction:column;justify-content:center;transition:opacity .3s,border-color .3s,box-shadow .3s}
+.node b{font-size:17px;line-height:1.15;font-weight:700}
+.node small{font-size:13px;line-height:1.3;color:var(--grey)}
+.node.warn{border-style:dashed}
+.node.big b{font-size:24px;font-stretch:112%;font-weight:800}
+.on.node{border-color:var(--red);box-shadow:0 0 0 4px var(--redbg)}.on.node b{color:var(--red)}
+.past{opacity:.4}.future{opacity:.06}
+.ctx{justify-content:flex-start;padding:14px 16px;gap:8px}
+.ctx ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
+.ctx li{font-size:14px;border:1.5px solid var(--line);padding:6px 10px;transition:opacity .3s}
+.ctx.past{opacity:1}
+.ctx li.on{border-color:var(--red);color:var(--red)}
+.meter{margin-top:auto}
+.meter i{display:block;height:10px;border:1.5px solid var(--ink);position:relative}
+.meter i::after{content:"";position:absolute;inset:0 30% 0 0;background:var(--ink)}
+.meter small{display:block;margin-top:4px}
+.panel{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 32px;align-items:start;border-top:2px solid var(--ink);margin-top:18px;padding-top:16px}
+.panel h2{font-size:24px;line-height:1.1;margin:0 0 10px;font-weight:800;font-stretch:112%}
+.panel p{margin:0 0 10px;max-width:70ch}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 18px;margin:0}
+dt{font-weight:700}dd{margin:0;max-width:70ch}
+dt.hl,dd.hl{color:var(--red)}
+.ctl{display:flex;gap:8px;align-items:center}
+.hint{font-size:13px;color:var(--grey);margin-top:8px}
+@media(max-width:600px){.panel{grid-template-columns:minmax(0,1fr)}dl{grid-template-columns:minmax(0,1fr)}dd{margin-bottom:8px}}
+@media(prefers-reduced-motion:reduce){.edges .dot{display:none}*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="band">
+  <header>
+    <h1>Todo lo que la IA sabe pasa por su contexto</h1>
+    <p class="sub">Mapa de los conceptos clave para empezar a trabajar con IA. Avanza por secciones para ver cómo encaja cada pieza.</p>
+  </header>
+  <nav id="tabs" aria-label="Secciones"></nav>
+  <div class="wrap" id="wrap">
+    <div class="stage" id="stage" role="img" aria-label="Lo que escribes, la memoria, AGENTS.md y las skills entran en el contexto; el modelo lee el contexto y genera una respuesta que hay que verificar. El modelo usa MCP para actuar en otras aplicaciones y un agente lo hace trabajar en varios pasos.">
+      <svg class="edges" id="edges" viewBox="0 0 1280 740" aria-hidden="true">
+        <defs>
+          <marker id="a-ink" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0L10,5L0,10z" style="fill:var(--ink)"/></marker>
+          <marker id="a-red" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0L10,5L0,10z" style="fill:var(--red)"/></marker>
+          <marker id="a-ink-s" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--ink)"/></marker>
+          <marker id="a-red-s" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--red)"/></marker>
+        </defs>
+      </svg>
+    </div>
+  </div>
+  <section class="panel" aria-live="polite">
+    <div><h2 id="ptitle"></h2><p id="plead"></p><dl id="pdefs"></dl></div>
+    <div><div class="ctl"><button id="prev" type="button" aria-label="Sección anterior">← Anterior</button><button id="next" type="button" aria-label="Sección siguiente">Siguiente →</button></div><p class="hint">También con las flechas ← → del teclado.<br>Pulsa una pieza para ir a su sección.</p></div>
+  </section>
+</div>
+<script>
+{
+  const STEPS = [
+    { name: "Vista general", lead: "Lo que escribes y lo que la IA ya sabe de ti y del proyecto entra en el contexto. El modelo lee todo el contexto y responde; tú verificas y corriges. Con MCP actúa en otras aplicaciones y como agente trabaja en varios pasos." },
+    { name: "Fundamentos", lead: "El modelo solo ve lo que hay en su contexto, y su respuesta puede contener errores dichos con total seguridad." },
+    { name: "Comunicarse con la IA", lead: "Tus mensajes entran en el contexto. Si algo falla, corrige; si el contexto está lleno o arrastra temas viejos, empieza de nuevo." },
+    { name: "Contexto persistente", lead: "Hay contexto que no tienes que repetir: se carga solo en cada conversación." },
+    { name: "Capacidades", lead: "Las skills le dan a la IA formas fijas de hacer tareas; los MCP le dan acceso a otras aplicaciones." },
+    { name: "Trabajo autónomo", lead: "Un agente hace trabajar al modelo en bucle, paso a paso, sin que tengas que escribir cada mensaje." }
+  ];
+  const DEFS = {
+    modelo: ["Modelo", "El «cerebro» que responde. Unos son más potentes; otros, más rápidos y baratos. Cada modelo tiene su carácter: proactividad, verbosidad."],
+    contexto: ["Contexto", "Todo lo que la IA tiene delante en una conversación. Es limitado; si se llena, empeora."],
+    aluc: ["Alucinación", "Cuando la IA se inventa algo con seguridad. Por eso hay que verificar."],
+    prompt: ["Prompt", "La petición. Mejor con contexto, objetivo, formato y ejemplos."],
+    feedback: ["Feedback", "Corregir lo que falla en vez de empezar de cero."],
+    nueva: ["Conversación nueva", "Empezar limpio para no arrastrar contexto viejo."],
+    memoria: ["Memoria", "Lo que la IA recuerda de ti entre conversaciones."],
+    agents: ["AGENTS.md", "El contexto del proyecto, compartido por todo el equipo."],
+    mcp: ["MCP", "Conector que permite a la IA trabajar en otra aplicación, como Jira."],
+    skill: ["Skill", "Instrucciones guardadas para hacer un tipo de tarea siempre igual. Como una función: puede tener parámetros de entrada y retorna una salida."],
+    agente: ["Agente", "La IA trabajando en varios pasos por su cuenta."],
+    sub: ["Subagente", "Un agente que delega una parte del trabajo en otro."],
+    tareas: ["Tareas programadas", "Ejecuciones automáticas a una hora fija."]
+  };
+  // Geometry: every node box in stage pixels. Connectors are derived from these numbers.
+  const N = {
+    prompt:   { x: 50,   y: 110, w: 230, h: 56,  s: 2, t: "Prompt", d: "la petición" },
+    feedback: { x: 50,   y: 190, w: 230, h: 56,  s: 2, t: "Feedback", d: "corrige, no empieces de cero" },
+    nueva:    { x: 50,   y: 270, w: 230, h: 56,  s: 2, t: "Conversación nueva", d: "empieza limpio" },
+    memoria:  { x: 50,   y: 420, w: 230, h: 56,  s: 3, t: "Memoria", d: "lo que recuerda de ti" },
+    agents:   { x: 50,   y: 500, w: 230, h: 56,  s: 3, t: "AGENTS.md", d: "contexto del equipo" },
+    skill:    { x: 50,   y: 600, w: 230, h: 56,  s: 4, t: "Skill", d: "cómo hacer una tarea" },
+    contexto: { x: 380,  y: 90,  w: 240, h: 570, s: 1 },
+    modelo:   { x: 720,  y: 300, w: 220, h: 120, s: 1, t: "Modelo", d: "el «cerebro» que responde · potente, rápido o barato", big: 1 },
+    respuesta:{ x: 1030, y: 310, w: 210, h: 100, s: 1, t: "Respuesta", d: "lo que te devuelve" },
+    aluc:     { x: 1030, y: 450, w: 210, h: 80,  s: 1, t: "Alucinación", d: "inventa con seguridad", warn: 1 },
+    mcp:      { x: 720,  y: 560, w: 220, h: 70,  s: 4, t: "MCP", d: "conector a otra aplicación" },
+    apps:     { x: 1030, y: 560, w: 210, h: 70,  s: 4, t: "Jira, GitHub…", d: "otras aplicaciones" },
+    tareas:   { x: 720,  y: 20,  w: 220, h: 60,  s: 5, t: "Tareas programadas", d: "a una hora fija" },
+    agente:   { x: 720,  y: 130, w: 220, h: 80,  s: 5, t: "Agente", d: "varios pasos por su cuenta" },
+    sub:      { x: 1030, y: 130, w: 210, h: 80,  s: 5, t: "Subagente", d: "recibe parte del trabajo" }
+  };
+  const FRAMES = [
+    { x: 30, y: 70, w: 270, h: 276, s: 2, t: "Tú escribes" },
+    { x: 30, y: 380, w: 270, h: 196, s: 3, t: "Se carga solo" }
+  ];
+  const CTX_ITEMS = [["Tus mensajes", 2], ["Respuestas anteriores", 1], ["Memoria", 3], ["AGENTS.md", 3], ["Skills en uso", 4]];
+  const cy = (n) => n.y + n.h / 2, cx = (n) => n.x + n.w / 2;
+  const right = (n) => n.x + n.w, bottom = (n) => n.y + n.h;
+  const C = N.contexto;
+  const toCtx = (k, label, s, cls = "") => ({ k, s, cls, pts: [[right(N[k]), cy(N[k])], [C.x, cy(N[k])]], label, lx: (right(N[k]) + C.x) / 2, ly: cy(N[k]) - 9 });
+  const E = [
+    toCtx("prompt", "escribes", 2), toCtx("feedback", "corriges", 2), toCtx("nueva", "vacía", 2, "dash"),
+    toCtx("memoria", "se carga", 3), toCtx("agents", "se carga", 3), toCtx("skill", "se carga", 4),
+    { k: "lee", s: 1, pts: [[right(C), cy(N.modelo)], [N.modelo.x, cy(N.modelo)]], label: "lo lee todo", lx: 670, ly: cy(N.modelo) - 9 },
+    { k: "genera", s: 1, pts: [[right(N.modelo), cy(N.respuesta)], [N.respuesta.x, cy(N.respuesta)]], label: "genera", lx: 985, ly: cy(N.respuesta) - 9 },
+    { k: "inventa", s: 1, cls: "dash", pts: [[cx(N.respuesta), bottom(N.respuesta)], [cx(N.aluc), N.aluc.y]], label: "a veces", lx: cx(N.aluc) + 10, ly: 434, a: "start" },
+    { k: "verifica", s: 2, cls: "dash", pts: [[cx(N.aluc), bottom(N.aluc)], [cx(N.aluc), 708], [18, 708], [18, cy(N.feedback)], [N.feedback.x, cy(N.feedback)]], label: "verificas y corriges", lx: 660, ly: 700 },
+    { k: "usa", s: 4, cls: "both", pts: [[cx(N.modelo), bottom(N.modelo)], [cx(N.mcp), N.mcp.y]], label: "usa herramientas", lx: cx(N.mcp) + 10, ly: 494, a: "start" },
+    { k: "actua", s: 4, pts: [[right(N.mcp), cy(N.apps)], [N.apps.x, cy(N.apps)]], label: "actúa en", lx: 985, ly: cy(N.apps) - 9 },
+    { k: "dispara", s: 5, pts: [[cx(N.tareas), bottom(N.tareas)], [cx(N.agente), N.agente.y]], label: "lanza", lx: cx(N.agente) + 10, ly: 110, a: "start" },
+    { k: "paso", s: 5, pts: [[cx(N.agente) - 22, bottom(N.agente)], [cx(N.modelo) - 22, N.modelo.y]], label: "pide un paso", lx: cx(N.agente) - 32, ly: 260, a: "end" },
+    { k: "resultado", s: 5, pts: [[cx(N.modelo) + 22, N.modelo.y], [cx(N.agente) + 22, bottom(N.agente)]], label: "resultado", lx: cx(N.agente) + 32, ly: 260, a: "start" },
+    { k: "delega", s: 5, pts: [[right(N.agente), cy(N.sub)], [N.sub.x, cy(N.sub)]], label: "delega", lx: 985, ly: cy(N.sub) - 9 }
+  ];
+  const FLOW = new Set(["prompt", "feedback", "memoria", "agents", "skill", "lee", "genera", "verifica", "actua", "dispara", "paso", "resultado", "delega"]);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+  const stage = document.getElementById("stage"), svg = document.getElementById("edges");
+  const box = (n) => `left:${n.x}px;top:${n.y}px;width:${n.w}px;height:${n.h}px`;
+  stage.insertAdjacentHTML("beforeend", FRAMES.map((f) => `<div class="frame" data-s="${f.s}" style="${box(f)}"><span>${esc(f.t)}</span></div>`).join(""));
+  stage.insertAdjacentHTML("beforeend", Object.entries(N).map(([k, n]) => {
+    if (k === "contexto") {
+      return `<div class="node ctx" id="n-contexto" data-k="contexto" data-s="1" tabindex="0" style="${box(n)}"><b style="font-size:24px;font-weight:800;font-stretch:112%">Contexto</b><small>lo que la IA tiene delante en esta conversación</small><ul>${CTX_ITEMS.map(([t, s]) => `<li data-s="${s}">${esc(t)}</li>`).join("")}</ul><div class="meter"><i></i><small>Espacio limitado: si se llena, empeora</small></div></div>`;
+    }
+    return `<div class="node${n.big ? " big" : ""}${n.warn ? " warn" : ""}" id="n-${k}" data-k="${k}" data-s="${n.s}" tabindex="0" style="${box(n)}"><b>${esc(n.t)}</b><small>${esc(n.d)}</small></div>`;
+  }).join(""));
+  svg.insertAdjacentHTML("beforeend", E.map((e) => {
+    const d = "M" + e.pts.map((p) => p.join(",")).join("L");
+    const dot = FLOW.has(e.k) ? `<circle class="dot" r="4"><animateMotion dur="${e.k === "verifica" ? 4 : 1.6}s" repeatCount="indefinite"><mpath href="#p-${e.k}"/></animateMotion></circle>` : "";
+    return `<g data-s="${e.s}"><path id="p-${e.k}" class="${e.cls || ""}" d="${d}"/>${dot}<text x="${e.lx}" y="${e.ly}" text-anchor="${e.a || "middle"}">${esc(e.label)}</text></g>`;
+  }).join(""));
+
+  const tabs = document.getElementById("tabs");
+  tabs.innerHTML = STEPS.map((s, i) => `<button type="button" data-i="${i}">${esc(s.name)}</button>`).join("");
+  let step = 0, focusKey = null;
+  const SECTION_KEYS = [[], ["modelo", "contexto", "aluc"], ["prompt", "feedback", "nueva"], ["memoria", "agents"], ["mcp", "skill"], ["agente", "sub", "tareas"]];
+  function render() {
+    for (const el of stage.querySelectorAll("[data-s]")) {
+      const s = +el.dataset.s;
+      el.classList.toggle("on", step > 0 && s === step);
+      el.classList.toggle("past", step > 0 && s < step && !el.closest(".ctx li"));
+      el.classList.toggle("future", step > 0 && s > step);
+    }
+    for (const b of tabs.children) b.toggleAttribute("aria-current", false), b.removeAttribute("aria-current");
+    tabs.children[step].setAttribute("aria-current", "step");
+    document.getElementById("ptitle").textContent = STEPS[step].name;
+    document.getElementById("plead").textContent = STEPS[step].lead;
+    const keys = step === 0 ? [] : SECTION_KEYS[step];
+    document.getElementById("pdefs").innerHTML = keys.map((k) => {
+      const hl = k === focusKey ? ' class="hl"' : "";
+      return `<dt${hl}>${esc(DEFS[k][0])}</dt><dd${hl}>${esc(DEFS[k][1])}</dd>`;
+    }).join("");
+    document.getElementById("prev").disabled = step === 0;
+    document.getElementById("next").disabled = step === STEPS.length - 1;
+  }
+  const go = (i, k = null) => { step = Math.max(0, Math.min(STEPS.length - 1, i)); focusKey = k; render(); };
+  tabs.addEventListener("click", (ev) => { const b = ev.target.closest("button"); if (b) go(+b.dataset.i); });
+  document.getElementById("prev").addEventListener("click", () => go(step - 1));
+  document.getElementById("next").addEventListener("click", () => go(step + 1));
+  const pick = (el) => { const k = el.dataset.k; const i = SECTION_KEYS.findIndex((ks) => ks.includes(k)); go(i > 0 ? i : +el.dataset.s, k); };
+  stage.addEventListener("click", (ev) => { const el = ev.target.closest(".node"); if (el) pick(el); });
+  stage.addEventListener("keydown", (ev) => { const el = ev.target.closest(".node"); if (el && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); pick(el); } });
+  document.addEventListener("keydown", (ev) => {
+    if (ev.target.closest("input,textarea")) return;
+    if (ev.key === "ArrowRight") go(step + 1);
+    if (ev.key === "ArrowLeft") go(step - 1);
+  });
+  const wrap = document.getElementById("wrap");
+  const fit = () => { const k = Math.min(1, wrap.clientWidth / 1280); stage.style.transform = `scale(${k})`; wrap.style.height = 740 * k + "px"; };
+  const ro = new ResizeObserver(fit); ro.observe(wrap);
+  fit(); render();
+}
+</script>
+</body>
+</html>
