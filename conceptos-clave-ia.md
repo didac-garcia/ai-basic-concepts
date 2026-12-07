@@ -1,7 +1,5 @@
 # Conceptos clave de IA
 
-Dec 7, 2026 · @Dídac
-
 ## Fundamentos
 
 - **Modelo:** el "cerebro" que responde. Unos son más potentes; otros, más rápidos y baratos. Cada modelo tiene su carácter: proactividad, verbosidad.
