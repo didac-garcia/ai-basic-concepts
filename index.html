@@ -72,12 +72,12 @@ dt.hl,dd.hl{color:var(--red)}
 <body>
 <div class="band">
   <header>
-    <h1>Todo lo que la IA sabe pasa por su contexto</h1>
+    <h1>Todo lo que la IA ve pasa por su contexto</h1>
     <p class="sub">Mapa de los conceptos clave para empezar a trabajar con IA. Avanza por secciones para ver cómo encaja cada pieza.</p>
   </header>
   <nav id="tabs" aria-label="Secciones"></nav>
   <div class="wrap" id="wrap">
-    <div class="stage" id="stage" role="img" aria-label="Lo que escribes, la memoria, AGENTS.md y las skills entran en el contexto; el modelo lee el contexto y genera una respuesta que hay que verificar. El modelo usa MCP para actuar en otras aplicaciones y un agente lo hace trabajar en varios pasos.">
+    <div class="stage" id="stage" role="img" aria-label="Lo que escribes, la memoria, AGENTS.md, las skills y los resultados de las herramientas entran en el contexto; el modelo lee el contexto y genera una respuesta que hay que verificar. El modelo usa MCP para actuar en otras aplicaciones y un agente lo hace trabajar en varios pasos.">
       <svg class="edges" id="edges" viewBox="0 0 1280 740" aria-hidden="true">
         <defs>
           <marker id="a-ink" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0L10,5L0,10z" style="fill:var(--ink)"/></marker>
@@ -100,7 +100,7 @@ dt.hl,dd.hl{color:var(--red)}
     { name: "Cómo responde la IA", lead: "El modelo solo ve lo que hay en su contexto, y su respuesta puede contener errores dichos con total seguridad." },
     { name: "Comunicarse con la IA", lead: "Tus mensajes entran en el contexto. Si algo falla, corrige; si el contexto está lleno o arrastra temas viejos, empieza de nuevo." },
     { name: "Contexto persistente", lead: "Hay contexto que no tienes que repetir: se carga solo en cada conversación." },
-    { name: "Capacidades", lead: "Las skills le dan a la IA formas fijas de hacer tareas; los MCP le dan acceso a otras aplicaciones." },
+    { name: "Capacidades", lead: "Las skills le dan a la IA formas fijas de hacer tareas; los MCP le dan acceso a otras aplicaciones, y lo que devuelven entra en el contexto." },
     { name: "Trabajo autónomo", lead: "Un agente hace trabajar al modelo en bucle, paso a paso, sin que tengas que escribir cada mensaje." }
   ];
   const DEFS = {
@@ -112,10 +112,10 @@ dt.hl,dd.hl{color:var(--red)}
     nueva: ["Conversación nueva", "Empezar limpio para no arrastrar contexto viejo."],
     memoria: ["Memoria", "Lo que la IA recuerda de ti entre conversaciones."],
     agents: ["AGENTS.md", "El contexto del proyecto, compartido por todo el equipo."],
-    mcp: ["MCP", "Conector que permite a la IA trabajar en otra aplicación, como Jira."],
+    mcp: ["MCP", "Conector que permite a la IA trabajar en otra aplicación, como Jira. Lo que devuelve entra en el contexto."],
     skill: ["Skill", "Instrucciones guardadas para hacer un tipo de tarea siempre igual. Como una función: puede tener parámetros de entrada y retorna una salida."],
     agente: ["Agente", "La IA trabajando en varios pasos por su cuenta."],
-    sub: ["Subagente", "Un agente que delega una parte del trabajo en otro."],
+    sub: ["Subagente", "Un agente al que otro agente le encarga una parte del trabajo. Trabaja con su propio contexto, así no llena el del agente principal."],
     tareas: ["Tareas programadas", "Ejecuciones automáticas a una hora fija."]
   };
   // Geometry: every node box in stage pixels. Connectors are derived from these numbers.
@@ -140,7 +140,7 @@ dt.hl,dd.hl{color:var(--red)}
     { x: 30, y: 70, w: 270, h: 276, s: 2, t: "Tú escribes" },
     { x: 30, y: 380, w: 270, h: 196, s: 3, t: "Se carga solo" }
   ];
-  const CTX_ITEMS = [["Tus mensajes", 2], ["Respuestas anteriores", 1], ["Memoria", 3], ["AGENTS.md", 3], ["Skills en uso", 4]];
+  const CTX_ITEMS = [["Tus mensajes", 2], ["Respuestas anteriores", 1], ["Memoria", 3], ["AGENTS.md", 3], ["Skills en uso", 4], ["Resultados de herramientas", 4]];
   const cy = (n) => n.y + n.h / 2, cx = (n) => n.x + n.w / 2;
   const right = (n) => n.x + n.w, bottom = (n) => n.y + n.h;
   const C = N.contexto;

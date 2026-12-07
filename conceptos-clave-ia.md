@@ -19,11 +19,11 @@
 
 ## Capacidades
 
-- **MCP:** conector que permite a la IA trabajar en otra aplicación, como Jira.
+- **MCP:** conector que permite a la IA trabajar en otra aplicación, como Jira. Lo que devuelve entra en el contexto.
 - **Skill:** instrucciones guardadas para hacer un tipo de tarea siempre igual. Como una función: puede tener parámetros de entrada y retorna una salida.
 
 ## Trabajo autónomo
 
 - **Agente:** la IA trabajando en varios pasos por su cuenta.
-- **Subagente:** un agente que delega una parte del trabajo en otro.
+- **Subagente:** un agente al que otro agente le encarga una parte del trabajo. Trabaja con su propio contexto, así no llena el del agente principal.
 - **Tareas programadas:** ejecuciones automáticas a una hora fija.
