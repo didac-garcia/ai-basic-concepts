@@ -4,7 +4,7 @@
 
 - **Modelo:** el "cerebro" que responde. Unos son más potentes; otros, más rápidos y baratos. Cada modelo tiene su carácter: proactividad, verbosidad.
 - **Contexto:** todo lo que la IA tiene delante en una conversación. Es limitado; si se llena, empeora.
-- **Alucinación:** cuando la IA se inventa algo con seguridad. Por eso hay que verificar.
+- **Alucinación:** cuando la IA se inventa algo con total seguridad. Por eso hay que verificar.
 
 ## Comunicarse con la IA
 
