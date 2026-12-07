@@ -1,6 +1,6 @@
 # Conceptos clave de IA
 
-## Fundamentos
+## Cómo responde la IA
 
 - **Modelo:** el "cerebro" que responde. Unos son más potentes; otros, más rápidos y baratos. Cada modelo tiene su carácter: proactividad, verbosidad.
 - **Contexto:** todo lo que la IA tiene delante en una conversación. Es limitado; si se llena, empeora.
