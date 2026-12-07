@@ -24,6 +24,6 @@
 
 ## Trabajo autónomo
 
-- **Agente:** la IA trabajando en varios pasos por su cuenta.
+- **Agente:** la IA trabajando en varios pasos por su cuenta. Claude Code y el modo Agent de Cursor son agentes: cada mensaje tuyo pone en marcha este bucle, aunque la respuesta solo necesite un paso. El texto que lees lo escribe siempre el modelo.
 - **Subagente:** un agente al que otro agente le encarga una parte del trabajo. Trabaja con su propio contexto, así no llena el del agente principal.
 - **Tareas programadas:** ejecuciones automáticas a una hora fija.
