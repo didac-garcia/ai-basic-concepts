@@ -24,7 +24,8 @@ nav{display:flex;flex-wrap:wrap;gap:6px;margin:22px 0 14px}
 nav button,.ctl button{font:600 15px/1 Archivo,Arial,sans-serif;min-height:44px;padding:0 16px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;border-radius:0}
 nav button[aria-current=step]{background:var(--ink);color:var(--bg)}
 nav button:hover,.ctl button:hover{border-color:var(--red)}
-button:focus-visible,.node:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.flabel{cursor:pointer}.flabel:hover{color:var(--red)}
+button:focus-visible,.node:focus-visible,.flabel:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 .wrap{position:relative;width:100%;overflow:hidden}
 .stage{position:absolute;left:0;top:0;width:1280px;height:740px;transform-origin:0 0}
 .edges{position:absolute;inset:0;width:1280px;height:740px;pointer-events:none;z-index:0;color:var(--ink)}
@@ -125,7 +126,7 @@ dt.hl,dd.hl{color:var(--red)}
   };
   // Geometry: every node box in stage pixels. Connectors are derived from these numbers.
   const N = {
-    prompt:   { x: 50,   y: 110, w: 230, h: 56,  s: 2, t: "Prompt", d: "la petición" },
+    prompt:   { x: 50,   y: 110, w: 230, h: 56,  s: 2, loop: 1, t: "Prompt", d: "la petición" },
     feedback: { x: 50,   y: 190, w: 230, h: 56,  s: 2, t: "Feedback", d: "corrige, no empieces de cero" },
     nueva:    { x: 50,   y: 270, w: 230, h: 56,  s: 2, t: "Conversación nueva", d: "empieza limpio" },
     memoria:  { x: 50,   y: 420, w: 230, h: 56,  s: 3, t: "Memoria", d: "lo que recuerda de ti" },
@@ -133,7 +134,7 @@ dt.hl,dd.hl{color:var(--red)}
     skill:    { x: 50,   y: 600, w: 230, h: 56,  s: 4, t: "Skill", d: "cómo hacer una tarea" },
     contexto: { x: 380,  y: 90,  w: 240, h: 570, s: 1 },
     modelo:   { x: 720,  y: 300, w: 220, h: 120, s: 1, loop: 1, t: "Modelo", d: "el «cerebro» que responde", big: 1 },
-    respuesta:{ x: 1030, y: 310, w: 210, h: 100, s: 1, t: "Respuesta", d: "lo que te devuelve" },
+    respuesta:{ x: 1030, y: 310, w: 210, h: 100, s: 1, loop: 1, t: "Respuesta", d: "lo que te devuelve" },
     aluc:     { x: 1030, y: 450, w: 170, h: 54,  s: 1, t: "Alucinación", d: "falso pero convincente", warn: 1 },
     mcp:      { x: 720,  y: 560, w: 220, h: 70,  s: 4, loop: 1, t: "MCP", d: "conector a otra aplicación" },
     apps:     { x: 1030, y: 560, w: 210, h: 70,  s: 4, t: "Jira, GitHub…", d: "otras aplicaciones" },
@@ -143,7 +144,7 @@ dt.hl,dd.hl{color:var(--red)}
   const FRAMES = [
     { x: 30, y: 70, w: 270, h: 276, s: 2, t: "Tú escribes" },
     { x: 30, y: 380, w: 270, h: 196, s: 3, t: "Se carga solo" },
-    { x: 362, y: 44, w: 598, h: 632, s: 5, cls: "agentf", t: "Agente (Claude Code, modo Agent de Cursor)" }
+    { x: 362, y: 44, w: 598, h: 632, s: 5, cls: "agentf", k: "agente", t: "Agente (Claude Code, modo Agent de Cursor)" }
   ];
   const AF = FRAMES[2];
   const CTX_ITEMS = [["Tus mensajes", 2], ["Respuestas anteriores", 1], ["Memoria", 3], ["AGENTS.md", 3], ["Skills en uso", 4], ["Lo que devuelven los MCP", 4]];
@@ -152,10 +153,10 @@ dt.hl,dd.hl{color:var(--red)}
   const C = N.contexto;
   const toCtx = (k, label, s, cls = "") => ({ k, s, cls, pts: [[right(N[k]), cy(N[k])], [C.x, cy(N[k])]], label, lx: (right(N[k]) + AF.x) / 2, ly: cy(N[k]) - 9 });
   const E = [
-    toCtx("prompt", "escribes", 2), toCtx("feedback", "corriges", 2), toCtx("nueva", "vacía", 2, "dash"),
+    { ...toCtx("prompt", "escribes", 2), loop: 1 }, toCtx("feedback", "corriges", 2), toCtx("nueva", "vacía", 2, "dash"),
     toCtx("memoria", "se carga", 3), toCtx("agents", "se carga", 3), toCtx("skill", "se carga", 4),
     { k: "lee", s: 1, loop: 1, pts: [[right(C), cy(N.modelo)], [N.modelo.x, cy(N.modelo)]], label: "lo lee todo", lx: 670, ly: cy(N.modelo) - 9 },
-    { k: "genera", s: 1, pts: [[right(N.modelo), cy(N.respuesta)], [N.respuesta.x, cy(N.respuesta)]], label: "genera", lx: 985, ly: cy(N.respuesta) - 9 },
+    { k: "genera", s: 1, loop: 1, pts: [[right(N.modelo), cy(N.respuesta)], [N.respuesta.x, cy(N.respuesta)]], label: "genera", lx: 985, ly: cy(N.respuesta) - 9 },
     { k: "inventa", s: 1, cls: "dash", pts: [[cx(N.aluc), bottom(N.respuesta)], [cx(N.aluc), N.aluc.y]], label: "a veces", lx: cx(N.aluc) + 10, ly: 434, a: "start" },
     // Every response gets checked, not only hallucinations: the loop leaves Respuesta by its right edge.
     { k: "verifica", s: 2, cls: "dash", pts: [[right(N.respuesta), cy(N.respuesta)], [1262, cy(N.respuesta)], [1262, 708], [18, 708], [18, cy(N.feedback)], [N.feedback.x, cy(N.feedback)]], label: "verificas y corriges", lx: 660, ly: 700 },
@@ -173,7 +174,7 @@ dt.hl,dd.hl{color:var(--red)}
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
   const stage = document.getElementById("stage"), svg = document.getElementById("edges");
   const box = (n) => `left:${n.x}px;top:${n.y}px;width:${n.w}px;height:${n.h}px`;
-  stage.insertAdjacentHTML("beforeend", FRAMES.map((f) => `<div class="frame${f.cls ? " " + f.cls : ""}" data-s="${f.s}" style="${box(f)}"><span>${esc(f.t)}</span></div>`).join(""));
+  stage.insertAdjacentHTML("beforeend", FRAMES.map((f) => `<div class="frame${f.cls ? " " + f.cls : ""}" data-s="${f.s}" style="${box(f)}"><span${f.k ? ` class="flabel" data-k="${f.k}" tabindex="0" role="button"` : ""}>${esc(f.t)}</span></div>`).join(""));
   stage.insertAdjacentHTML("beforeend", Object.entries(N).map(([k, n]) => {
     if (k === "contexto") {
       return `<div class="node ctx" id="n-contexto" data-k="contexto" data-s="1" tabindex="0" style="${box(n)}"><b style="font-size:24px;font-weight:800;font-stretch:112%">Contexto</b><small>lo que la IA tiene delante en esta conversación</small><ul>${CTX_ITEMS.map(([t, s]) => `<li data-s="${s}">${esc(t)}</li>`).join("")}</ul><div class="meter"><i></i><small>Espacio limitado: si se llena, empeora</small></div></div>`;
@@ -221,8 +222,8 @@ dt.hl,dd.hl{color:var(--red)}
   document.getElementById("prev").addEventListener("click", () => go(step - 1));
   document.getElementById("next").addEventListener("click", () => go(step + 1));
   const pick = (el) => { const k = el.dataset.k; const i = SECTION_KEYS.findIndex((ks) => ks.includes(k)); go(i > 0 ? i : +el.dataset.s, k); };
-  stage.addEventListener("click", (ev) => { const el = ev.target.closest(".node"); if (el) pick(el); });
-  stage.addEventListener("keydown", (ev) => { const el = ev.target.closest(".node"); if (el && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); pick(el); } });
+  stage.addEventListener("click", (ev) => { const el = ev.target.closest(".node, .flabel"); if (el) pick(el); });
+  stage.addEventListener("keydown", (ev) => { const el = ev.target.closest(".node, .flabel"); if (el && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); pick(el); } });
   document.addEventListener("keydown", (ev) => {
     if (ev.target.closest("input,textarea")) return;
     if (ev.key === "ArrowRight") go(step + 1);
