@@ -65,6 +65,7 @@ dt.hl,dd.hl{color:var(--red)}
 .ctl{display:flex;gap:8px;align-items:center}
 .hint{font-size:13px;color:var(--grey);margin-top:8px}
 @media(max-width:600px){.panel{grid-template-columns:minmax(0,1fr)}dl{grid-template-columns:minmax(0,1fr)}dd{margin-bottom:8px}}
+.stage.overview .edges .dot{opacity:1}
 @media(prefers-reduced-motion:reduce){.edges .dot{display:none}*{transition:none!important}}
 </style>
 </head>
@@ -180,6 +181,7 @@ dt.hl,dd.hl{color:var(--red)}
   let step = 0, focusKey = null;
   const SECTION_KEYS = [[], ["modelo", "contexto", "aluc"], ["prompt", "feedback", "nueva"], ["memoria", "agents"], ["mcp", "skill"], ["agente", "sub", "tareas"]];
   function render() {
+    stage.classList.toggle("overview", step === 0);
     for (const el of stage.querySelectorAll("[data-s]")) {
       const s = +el.dataset.s;
       el.classList.toggle("on", step > 0 && s === step);
