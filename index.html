@@ -57,9 +57,6 @@ button:focus-visible,.node:focus-visible,.flabel:focus-visible{outline:3px solid
 .ctx li{font-size:14px;border:1.5px solid var(--line);padding:6px 10px;transition:opacity .3s}
 .ctx.past{opacity:1}
 .ctx li.on{border-color:var(--red);color:var(--red)}
-.ctx li.cleared{text-decoration:line-through;opacity:.35;border-color:var(--line);color:var(--grey)}
-.ctx li.kept{border-color:var(--red);color:var(--red)}
-.ctx li.kept::after{content:"se vuelve a cargar";float:right;font-size:12px;line-height:20px}
 .meter{margin-top:auto}
 .meter i{display:block;height:10px;border:1.5px solid var(--ink);position:relative}
 .meter i::after{content:"";position:absolute;inset:0 30% 0 0;background:var(--ink)}
@@ -131,7 +128,6 @@ dt.hl,dd.hl{color:var(--red)}
   const N = {
     prompt:   { x: 50,   y: 110, w: 230, h: 56,  s: 2, loop: 1, t: "Prompt", d: "la petición" },
     feedback: { x: 50,   y: 190, w: 230, h: 56,  s: 2, t: "Feedback", d: "corrige, no empieces de cero" },
-    nueva:    { x: 50,   y: 270, w: 230, h: 56,  s: 2, t: "Conversación nueva", d: "empieza limpio" },
     memoria:  { x: 50,   y: 420, w: 230, h: 56,  s: 3, t: "Memoria", d: "lo que recuerda de ti" },
     agents:   { x: 50,   y: 500, w: 230, h: 56,  s: 3, t: "AGENTS.md", d: "contexto del equipo" },
     skill:    { x: 50,   y: 600, w: 230, h: 56,  s: 4, t: "Skill", d: "cómo hacer una tarea" },
@@ -145,18 +141,18 @@ dt.hl,dd.hl{color:var(--red)}
     sub:      { x: 1030, y: 140, w: 210, h: 110, s: 5, t: "Subagente", d: "recibe parte del trabajo" }
   };
   const FRAMES = [
-    { x: 30, y: 70, w: 270, h: 276, s: 2, t: "Tú escribes" },
+    { x: 30, y: 70, w: 270, h: 196, s: 2, t: "Tú escribes" },
     { x: 30, y: 380, w: 270, h: 196, s: 3, t: "Se carga solo" },
     { x: 362, y: 44, w: 598, h: 632, s: 5, cls: "agentf", k: "agente", t: "Agente (Claude Code, modo Agent de Cursor)" }
   ];
   const AF = FRAMES[2];
-  const CTX_ITEMS = [["Tus mensajes", 2], ["Respuestas anteriores", 1], ["Memoria", 3, 1], ["AGENTS.md", 3, 1], ["Skills en uso", 4], ["Lo que devuelven los MCP", 4]];
+  const CTX_ITEMS = [["Tus mensajes", 2], ["Respuestas anteriores", 1], ["Memoria", 3], ["AGENTS.md", 3], ["Skills en uso", 4], ["Lo que devuelven los MCP", 4]];
   const cy = (n) => n.y + n.h / 2, cx = (n) => n.x + n.w / 2;
   const right = (n) => n.x + n.w, bottom = (n) => n.y + n.h;
   const C = N.contexto;
   const toCtx = (k, label, s, cls = "") => ({ k, s, cls, pts: [[right(N[k]), cy(N[k])], [C.x, cy(N[k])]], label, lx: (right(N[k]) + AF.x) / 2, ly: cy(N[k]) - 9 });
   const E = [
-    { ...toCtx("prompt", "escribes", 2), loop: 1 }, toCtx("feedback", "corriges", 2), toCtx("nueva", "la vacía", 2, "dash"),
+    { ...toCtx("prompt", "escribes", 2), loop: 1 }, toCtx("feedback", "corriges", 2),
     toCtx("memoria", "se carga", 3), toCtx("agents", "se carga", 3), toCtx("skill", "se carga", 4),
     { k: "lee", s: 1, loop: 1, pts: [[right(C), cy(N.modelo)], [N.modelo.x, cy(N.modelo)]], label: "lo lee todo", lx: 670, ly: cy(N.modelo) - 9 },
     { k: "genera", s: 1, loop: 1, pts: [[right(N.modelo), cy(N.respuesta)], [N.respuesta.x, cy(N.respuesta)]], label: "genera", lx: 985, ly: cy(N.respuesta) - 9 },
@@ -180,7 +176,7 @@ dt.hl,dd.hl{color:var(--red)}
   stage.insertAdjacentHTML("beforeend", FRAMES.map((f) => `<div class="frame${f.cls ? " " + f.cls : ""}" data-s="${f.s}" style="${box(f)}"><span${f.k ? ` class="flabel" data-k="${f.k}" tabindex="0" role="button"` : ""}>${esc(f.t)}</span></div>`).join(""));
   stage.insertAdjacentHTML("beforeend", Object.entries(N).map(([k, n]) => {
     if (k === "contexto") {
-      return `<div class="node ctx" id="n-contexto" data-k="contexto" data-s="1" tabindex="0" style="${box(n)}"><b style="font-size:24px;font-weight:800;font-stretch:112%">Contexto</b><small>lo que la IA tiene delante en esta conversación</small><ul>${CTX_ITEMS.map(([t, s, kept]) => `<li data-s="${s}"${kept ? " data-kept" : ""}>${esc(t)}</li>`).join("")}</ul><div class="meter"><i></i><small>Espacio limitado: si se llena, empeora</small></div></div>`;
+      return `<div class="node ctx" id="n-contexto" data-k="contexto" data-s="1" tabindex="0" style="${box(n)}"><b style="font-size:24px;font-weight:800;font-stretch:112%">Contexto</b><small>lo que la IA tiene delante en esta conversación</small><ul>${CTX_ITEMS.map(([t, s]) => `<li data-s="${s}">${esc(t)}</li>`).join("")}</ul><div class="meter"><i></i><small>Espacio limitado: si se llena, empeora</small></div></div>`;
     }
     if (k === "sub") {
       return `<div class="node" id="n-sub" data-k="sub" data-s="${n.s}" tabindex="0" style="${box(n)}"><b>${esc(n.t)}</b><small>${esc(n.d)}</small><div class="mini"><span>Su contexto</span><span>Su modelo</span></div></div>`;
@@ -207,14 +203,6 @@ dt.hl,dd.hl{color:var(--red)}
       el.classList.toggle("on", step > 0 && s === step && !wholeCtx);
       el.classList.toggle("past", step > 0 && s < step && !item);
       el.classList.toggle("future", step > 0 && s > step && !wholeCtx);
-    }
-    // Clicking «Conversación nueva» shows its effect: what is lost and what reloads by itself.
-    const clearing = focusKey === "nueva";
-    for (const li of stage.querySelectorAll(".ctx li")) {
-      const kept = li.hasAttribute("data-kept");
-      li.classList.toggle("cleared", clearing && !kept);
-      li.classList.toggle("kept", clearing && kept);
-      if (clearing) li.classList.remove("future", "on");
     }
     for (const b of tabs.children) b.toggleAttribute("aria-current", false), b.removeAttribute("aria-current");
     tabs.children[step].setAttribute("aria-current", "step");
