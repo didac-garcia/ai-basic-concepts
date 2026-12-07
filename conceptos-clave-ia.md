@@ -10,7 +10,7 @@
 
 - **Prompt:** la petición. Mejor con contexto, objetivo, formato y ejemplos.
 - **Feedback:** corregir lo que falla en vez de empezar de cero.
-- **Conversación nueva:** empezar limpio para no arrastrar contexto viejo.
+- **Conversación nueva:** empezar limpio para no arrastrar contexto viejo. La memoria y AGENTS.md se vuelven a cargar solos. En Claude Code: `/clear`; `/compact` resume la conversación en lugar de vaciarla.
 
 ## Contexto persistente
 
