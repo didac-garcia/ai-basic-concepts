@@ -183,10 +183,12 @@ dt.hl,dd.hl{color:var(--red)}
   function render() {
     stage.classList.toggle("overview", step === 0);
     for (const el of stage.querySelectorAll("[data-s]")) {
-      const s = +el.dataset.s;
-      el.classList.toggle("on", step > 0 && s === step);
-      el.classList.toggle("past", step > 0 && s < step && !el.closest(".ctx li"));
-      el.classList.toggle("future", step > 0 && s > step);
+      const s = +el.dataset.s, item = !!el.closest(".ctx li");
+      // In the section where the model reads the context, show the whole context, neutral.
+      const wholeCtx = item && step === 1;
+      el.classList.toggle("on", step > 0 && s === step && !wholeCtx);
+      el.classList.toggle("past", step > 0 && s < step && !item);
+      el.classList.toggle("future", step > 0 && s > step && !wholeCtx);
     }
     for (const b of tabs.children) b.toggleAttribute("aria-current", false), b.removeAttribute("aria-current");
     tabs.children[step].setAttribute("aria-current", "step");
