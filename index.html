@@ -160,14 +160,16 @@ dt.hl,dd.hl{color:var(--red)}
     // Every response gets checked, not only hallucinations: the loop leaves Respuesta by its right edge.
     { k: "verifica", s: 2, cls: "dash", pts: [[right(N.respuesta), cy(N.respuesta)], [1262, cy(N.respuesta)], [1262, 708], [18, 708], [18, cy(N.feedback)], [N.feedback.x, cy(N.feedback)]], label: "verificas y corriges", lx: 660, ly: 700 },
     { k: "usa", s: 4, loop: 1, pts: [[cx(N.modelo), bottom(N.modelo)], [cx(N.mcp), N.mcp.y]], label: "usa herramientas", lx: cx(N.mcp) + 10, ly: 494, a: "start" },
-    { k: "actua", s: 4, pts: [[right(N.mcp), cy(N.apps)], [N.apps.x, cy(N.apps)]], label: "actúa en", lx: 985, ly: cy(N.apps) - 9 },
+    // MCP calls the app (solid, upper) and the app sends data back (dashed, lower); labels sit between the agent frame and the app.
+    { k: "actua", s: 4, pts: [[right(N.mcp), N.apps.y + 20], [N.apps.x, N.apps.y + 20]], label: "actúa en", lx: (right(AF) + N.apps.x) / 2, ly: N.apps.y + 11 },
+    { k: "datos", s: 4, cls: "dash", pts: [[N.apps.x, bottom(N.apps) - 18], [right(N.mcp), bottom(N.apps) - 18]], label: "datos", lx: (right(AF) + N.apps.x) / 2, ly: bottom(N.apps) - 3 },
     { k: "devuelve", s: 4, loop: 1, pts: [[N.mcp.x, cy(N.mcp)], [right(C), cy(N.mcp)]], label: "devuelve", lx: (N.mcp.x + right(C)) / 2, ly: cy(N.mcp) - 9 },
     { k: "lanza", s: 5, pts: [[N.tareas.x, cy(N.tareas)], [right(AF), cy(N.tareas)]], label: "lanza", lx: (right(AF) + N.tareas.x) / 2, ly: cy(N.tareas) - 9 },
     { k: "delega", s: 5, pts: [[right(AF), cy(N.sub)], [N.sub.x, cy(N.sub)]], label: "delega", lx: (right(AF) + N.sub.x) / 2, ly: cy(N.sub) - 9 },
     // Only the subagent's summary comes back into the main context; it runs above Modelo, inside the agent frame.
     { k: "resumen", s: 5, cls: "dash", pts: [[N.sub.x, 230], [right(C), 230]], label: "devuelve un resumen", lx: (right(C) + N.sub.x) / 2, ly: 221 }
   ];
-  const FLOW = new Set(["prompt", "feedback", "memoria", "agents", "skill", "lee", "genera", "verifica", "usa", "devuelve", "actua", "lanza", "delega", "resumen"]);
+  const FLOW = new Set(["prompt", "feedback", "memoria", "agents", "skill", "lee", "genera", "verifica", "usa", "devuelve", "actua", "datos", "lanza", "delega", "resumen"]);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
   const stage = document.getElementById("stage"), svg = document.getElementById("edges");
   const box = (n) => `left:${n.x}px;top:${n.y}px;width:${n.w}px;height:${n.h}px`;
