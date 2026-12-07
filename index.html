@@ -40,6 +40,10 @@ button:focus-visible,.node:focus-visible{outline:3px solid var(--red);outline-of
 .edges g.past{opacity:.4}.edges g.future{opacity:.06}
 .frame{position:absolute;border:1.5px solid var(--line);z-index:0;transition:opacity .3s}
 .frame span{position:absolute;left:12px;top:8px;font:700 13px Archivo,Arial,sans-serif;color:var(--grey)}
+.frame.agentf{border:2px dashed var(--grey)}.frame.agentf span{color:var(--ink)}
+.stage.loopstep [data-loop].past{opacity:1}.stage.loopstep .edges g[data-loop] .dot{opacity:1}
+.frame.agentf.on{border-color:var(--red)}.frame.agentf.on span{color:var(--red)}
+.mini{display:flex;gap:6px;margin-top:6px}.mini span{font-size:12px;line-height:1.2;border:1.5px solid var(--line);padding:3px 6px}
 .node{position:absolute;z-index:1;background:var(--card);border:2px solid var(--ink);padding:8px 12px;cursor:pointer;display:flex;flex-direction:column;justify-content:center;transition:opacity .3s,border-color .3s,box-shadow .3s}
 .node b{font-size:17px;line-height:1.15;font-weight:700}
 .node small{font-size:13px;line-height:1.3;color:var(--grey);white-space:pre-line}
@@ -78,7 +82,7 @@ dt.hl,dd.hl{color:var(--red)}
   </header>
   <nav id="tabs" aria-label="Secciones"></nav>
   <div class="wrap" id="wrap">
-    <div class="stage" id="stage" role="img" aria-label="Lo que escribes, la memoria, AGENTS.md, las skills y lo que devuelven los MCP entran en el contexto; el modelo lee el contexto y genera una respuesta que hay que verificar. El modelo usa MCP para actuar en otras aplicaciones y un agente lo hace trabajar en varios pasos.">
+    <div class="stage" id="stage" role="img" aria-label="Lo que escribes, la memoria, AGENTS.md, las skills y lo que devuelven los MCP entran en el contexto; el modelo lee el contexto y genera una respuesta que hay que verificar. El modelo usa MCP para actuar en otras aplicaciones Un agente, como Claude Code, repite en bucle contexto, modelo y herramientas hasta terminar; puede delegar en subagentes con su propio contexto.">
       <svg class="edges" id="edges" viewBox="0 0 1280 740" aria-hidden="true">
         <defs>
           <marker id="a-ink" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0L10,5L0,10z" style="fill:var(--ink)"/></marker>
@@ -128,54 +132,57 @@ dt.hl,dd.hl{color:var(--red)}
     agents:   { x: 50,   y: 500, w: 230, h: 56,  s: 3, t: "AGENTS.md", d: "contexto del equipo" },
     skill:    { x: 50,   y: 600, w: 230, h: 56,  s: 4, t: "Skill", d: "cómo hacer una tarea" },
     contexto: { x: 380,  y: 90,  w: 240, h: 570, s: 1 },
-    modelo:   { x: 720,  y: 300, w: 220, h: 120, s: 1, t: "Modelo", d: "el «cerebro» que responde\nmás potente,\no más rápido y barato", big: 1 },
+    modelo:   { x: 720,  y: 300, w: 220, h: 120, s: 1, loop: 1, t: "Modelo", d: "el «cerebro» que responde\nmás potente,\no más rápido y barato", big: 1 },
     respuesta:{ x: 1030, y: 310, w: 210, h: 100, s: 1, t: "Respuesta", d: "lo que te devuelve" },
     aluc:     { x: 1030, y: 450, w: 170, h: 54,  s: 1, t: "Alucinación", d: "inventa con seguridad", warn: 1 },
-    mcp:      { x: 720,  y: 560, w: 220, h: 70,  s: 4, t: "MCP", d: "conector a otra aplicación" },
+    mcp:      { x: 720,  y: 560, w: 220, h: 70,  s: 4, loop: 1, t: "MCP", d: "conector a otra aplicación" },
     apps:     { x: 1030, y: 560, w: 210, h: 70,  s: 4, t: "Jira, GitHub…", d: "otras aplicaciones" },
-    tareas:   { x: 720,  y: 20,  w: 220, h: 60,  s: 5, t: "Tareas programadas", d: "a una hora fija" },
-    agente:   { x: 720,  y: 130, w: 220, h: 80,  s: 5, t: "Agente", d: "varios pasos por su cuenta" },
-    sub:      { x: 1030, y: 130, w: 210, h: 80,  s: 5, t: "Subagente", d: "recibe parte del trabajo" }
+    tareas:   { x: 1030, y: 30,  w: 210, h: 60,  s: 5, t: "Tareas programadas", d: "a una hora fija" },
+    sub:      { x: 1030, y: 140, w: 210, h: 110, s: 5, t: "Subagente", d: "recibe parte del trabajo" }
   };
   const FRAMES = [
     { x: 30, y: 70, w: 270, h: 276, s: 2, t: "Tú escribes" },
-    { x: 30, y: 380, w: 270, h: 196, s: 3, t: "Se carga solo" }
+    { x: 30, y: 380, w: 270, h: 196, s: 3, t: "Se carga solo" },
+    { x: 362, y: 44, w: 598, h: 632, s: 5, cls: "agentf", t: "Agente (Claude Code, modo Agent de Cursor) · repite hasta terminar" }
   ];
+  const AF = FRAMES[2];
   const CTX_ITEMS = [["Tus mensajes", 2], ["Respuestas anteriores", 1], ["Memoria", 3], ["AGENTS.md", 3], ["Skills en uso", 4], ["Lo que devuelven los MCP", 4]];
   const cy = (n) => n.y + n.h / 2, cx = (n) => n.x + n.w / 2;
   const right = (n) => n.x + n.w, bottom = (n) => n.y + n.h;
   const C = N.contexto;
-  const toCtx = (k, label, s, cls = "") => ({ k, s, cls, pts: [[right(N[k]), cy(N[k])], [C.x, cy(N[k])]], label, lx: (right(N[k]) + C.x) / 2, ly: cy(N[k]) - 9 });
+  const toCtx = (k, label, s, cls = "") => ({ k, s, cls, pts: [[right(N[k]), cy(N[k])], [C.x, cy(N[k])]], label, lx: (right(N[k]) + AF.x) / 2, ly: cy(N[k]) - 9 });
   const E = [
     toCtx("prompt", "escribes", 2), toCtx("feedback", "corriges", 2), toCtx("nueva", "vacía", 2, "dash"),
     toCtx("memoria", "se carga", 3), toCtx("agents", "se carga", 3), toCtx("skill", "se carga", 4),
-    { k: "lee", s: 1, pts: [[right(C), cy(N.modelo)], [N.modelo.x, cy(N.modelo)]], label: "lo lee todo", lx: 670, ly: cy(N.modelo) - 9 },
+    { k: "lee", s: 1, loop: 1, pts: [[right(C), cy(N.modelo)], [N.modelo.x, cy(N.modelo)]], label: "lo lee todo", lx: 670, ly: cy(N.modelo) - 9 },
     { k: "genera", s: 1, pts: [[right(N.modelo), cy(N.respuesta)], [N.respuesta.x, cy(N.respuesta)]], label: "genera", lx: 985, ly: cy(N.respuesta) - 9 },
     { k: "inventa", s: 1, cls: "dash", pts: [[cx(N.aluc), bottom(N.respuesta)], [cx(N.aluc), N.aluc.y]], label: "a veces", lx: cx(N.aluc) + 10, ly: 434, a: "start" },
     // Every response gets checked, not only hallucinations: the loop leaves Respuesta by its right edge.
     { k: "verifica", s: 2, cls: "dash", pts: [[right(N.respuesta), cy(N.respuesta)], [1262, cy(N.respuesta)], [1262, 708], [18, 708], [18, cy(N.feedback)], [N.feedback.x, cy(N.feedback)]], label: "verificas y corriges", lx: 660, ly: 700 },
-    { k: "usa", s: 4, cls: "both", pts: [[cx(N.modelo), bottom(N.modelo)], [cx(N.mcp), N.mcp.y]], label: "usa herramientas", lx: cx(N.mcp) + 10, ly: 494, a: "start" },
+    { k: "usa", s: 4, loop: 1, pts: [[cx(N.modelo), bottom(N.modelo)], [cx(N.mcp), N.mcp.y]], label: "usa herramientas", lx: cx(N.mcp) + 10, ly: 494, a: "start" },
     { k: "actua", s: 4, pts: [[right(N.mcp), cy(N.apps)], [N.apps.x, cy(N.apps)]], label: "actúa en", lx: 985, ly: cy(N.apps) - 9 },
-    { k: "dispara", s: 5, pts: [[cx(N.tareas), bottom(N.tareas)], [cx(N.agente), N.agente.y]], label: "lanza", lx: cx(N.agente) + 10, ly: 110, a: "start" },
-    { k: "paso", s: 5, pts: [[cx(N.agente) - 22, bottom(N.agente)], [cx(N.modelo) - 22, N.modelo.y]], label: "pide un paso", lx: cx(N.agente) - 32, ly: 260, a: "end" },
-    { k: "resultado", s: 5, pts: [[cx(N.modelo) + 22, N.modelo.y], [cx(N.agente) + 22, bottom(N.agente)]], label: "resultado", lx: cx(N.agente) + 32, ly: 260, a: "start" },
-    { k: "delega", s: 5, pts: [[right(N.agente), cy(N.sub)], [N.sub.x, cy(N.sub)]], label: "delega", lx: 985, ly: cy(N.sub) - 9 }
+    { k: "devuelve", s: 4, loop: 1, pts: [[N.mcp.x, cy(N.mcp)], [right(C), cy(N.mcp)]], label: "devuelve", lx: (N.mcp.x + right(C)) / 2, ly: cy(N.mcp) - 9 },
+    { k: "lanza", s: 5, pts: [[N.tareas.x, cy(N.tareas)], [right(AF), cy(N.tareas)]], label: "lanza", lx: (right(AF) + N.tareas.x) / 2, ly: cy(N.tareas) - 9 },
+    { k: "delega", s: 5, pts: [[right(AF), cy(N.sub)], [N.sub.x, cy(N.sub)]], label: "delega", lx: (right(AF) + N.sub.x) / 2, ly: cy(N.sub) - 9 }
   ];
-  const FLOW = new Set(["prompt", "feedback", "memoria", "agents", "skill", "lee", "genera", "verifica", "actua", "dispara", "paso", "resultado", "delega"]);
+  const FLOW = new Set(["prompt", "feedback", "memoria", "agents", "skill", "lee", "genera", "verifica", "usa", "devuelve", "actua", "lanza", "delega"]);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
   const stage = document.getElementById("stage"), svg = document.getElementById("edges");
   const box = (n) => `left:${n.x}px;top:${n.y}px;width:${n.w}px;height:${n.h}px`;
-  stage.insertAdjacentHTML("beforeend", FRAMES.map((f) => `<div class="frame" data-s="${f.s}" style="${box(f)}"><span>${esc(f.t)}</span></div>`).join(""));
+  stage.insertAdjacentHTML("beforeend", FRAMES.map((f) => `<div class="frame${f.cls ? " " + f.cls : ""}" data-s="${f.s}" style="${box(f)}"><span>${esc(f.t)}</span></div>`).join(""));
   stage.insertAdjacentHTML("beforeend", Object.entries(N).map(([k, n]) => {
     if (k === "contexto") {
       return `<div class="node ctx" id="n-contexto" data-k="contexto" data-s="1" tabindex="0" style="${box(n)}"><b style="font-size:24px;font-weight:800;font-stretch:112%">Contexto</b><small>lo que la IA tiene delante en esta conversación</small><ul>${CTX_ITEMS.map(([t, s]) => `<li data-s="${s}">${esc(t)}</li>`).join("")}</ul><div class="meter"><i></i><small>Espacio limitado: si se llena, empeora</small></div></div>`;
     }
-    return `<div class="node${n.big ? " big" : ""}${n.warn ? " warn" : ""}" id="n-${k}" data-k="${k}" data-s="${n.s}" tabindex="0" style="${box(n)}"><b>${esc(n.t)}</b><small>${esc(n.d)}</small></div>`;
+    if (k === "sub") {
+      return `<div class="node" id="n-sub" data-k="sub" data-s="${n.s}" tabindex="0" style="${box(n)}"><b>${esc(n.t)}</b><small>${esc(n.d)}</small><div class="mini"><span>Su contexto</span><span>Su modelo</span></div></div>`;
+    }
+    return `<div class="node${n.big ? " big" : ""}${n.warn ? " warn" : ""}" id="n-${k}" data-k="${k}" data-s="${n.s}"${n.loop ? " data-loop" : ""} tabindex="0" style="${box(n)}"><b>${esc(n.t)}</b><small>${esc(n.d)}</small></div>`;
   }).join(""));
   svg.insertAdjacentHTML("beforeend", E.map((e) => {
     const d = "M" + e.pts.map((p) => p.join(",")).join("L");
     const dot = FLOW.has(e.k) ? `<circle class="dot" r="4"><animateMotion dur="${e.k === "verifica" ? 4 : 1.6}s" repeatCount="indefinite"><mpath href="#p-${e.k}"/></animateMotion></circle>` : "";
-    return `<g data-s="${e.s}"><path id="p-${e.k}" class="${e.cls || ""}" d="${d}"/>${dot}<text x="${e.lx}" y="${e.ly}" text-anchor="${e.a || "middle"}">${esc(e.label)}</text></g>`;
+    return `<g data-s="${e.s}"${e.loop ? " data-loop" : ""}><path id="p-${e.k}" class="${e.cls || ""}" d="${d}"/>${dot}<text x="${e.lx}" y="${e.ly}" text-anchor="${e.a || "middle"}">${esc(e.label)}</text></g>`;
   }).join(""));
 
   const tabs = document.getElementById("tabs");
@@ -184,6 +191,7 @@ dt.hl,dd.hl{color:var(--red)}
   const SECTION_KEYS = [[], ["modelo", "contexto", "aluc"], ["prompt", "feedback", "nueva"], ["memoria", "agents"], ["mcp", "skill"], ["agente", "sub", "tareas"]];
   function render() {
     stage.classList.toggle("overview", step === 0);
+    stage.classList.toggle("loopstep", step === 5);
     for (const el of stage.querySelectorAll("[data-s]")) {
       const s = +el.dataset.s, item = !!el.closest(".ctx li");
       // In the section where the model reads the context, show the whole context, neutral.
