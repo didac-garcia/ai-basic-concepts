@@ -104,12 +104,12 @@ dt.hl,dd.hl{color:var(--red)}
 <script>
 {
   const STEPS = [
-    { name: "Vista general", lead: "Lo que escribes y lo que la IA ya sabe de ti y del proyecto entra en el contexto. El modelo lee todo el contexto y responde; tú verificas y corriges. Con MCP actúa en otros servicios y como agente trabaja en varios pasos." },
-    { name: "Cómo responde la IA", lead: "El modelo solo ve lo que hay en su contexto, y su respuesta puede contener errores dichos con total seguridad." },
-    { name: "Comunicarse con la IA", lead: "Tus mensajes entran en el contexto. Si algo falla, corrige; si el contexto está lleno o arrastra temas viejos, empieza de nuevo." },
+    { name: "Vista general", lead: "Lo que escribes, junto con lo que la aplicación guarda sobre ti y el proyecto (memoria, instrucciones, archivos), entra en el contexto. El modelo lo lee y responde; tú verificas y corriges. Con MCP puede usar otros servicios, y como agente repite el ciclo en varios pasos: pide una acción, lee el resultado y decide qué hacer después." },
+    { name: "Cómo responde la IA", lead: "De tu situación, el modelo solo sabe lo que hay en el contexto. Si le falta información, puede rellenar huecos con errores dichos con total seguridad." },
+    { name: "Comunicarse con la IA", lead: "Cada mensaje, tuyo y del modelo, se suma al contexto. Si algo falla, explica qué está mal y por qué. Si la conversación es muy larga o arrastra temas viejos, empieza una nueva." },
     { name: "Contexto persistente", lead: "Hay contexto que no tienes que repetir: se carga solo en cada conversación." },
-    { name: "Capacidades", lead: "Las skills le dan a la IA formas fijas de hacer tareas; los MCP le dan acceso a otros servicios, y lo que devuelven entra en el contexto." },
-    { name: "Trabajo autónomo", lead: "Un agente es el modelo y la aplicación trabajando en bucle: el modelo decide y la aplicación ejecuta, sin que tengas que escribir cada mensaje." }
+    { name: "Capacidades", lead: "Las skills son instrucciones para hacer bien ciertas tareas, y entran en el contexto cuando la tarea las necesita. Los MCP conectan el modelo con otros servicios, y lo que devuelven también entra en el contexto." },
+    { name: "Trabajo autónomo", lead: "Un agente es el modelo y la aplicación trabajando en bucle: el modelo pide una herramienta, la aplicación la usa y el modelo lee el resultado y decide el siguiente paso, sin que tengas que escribir cada mensaje. Tú revisas lo que hace." }
   ];
   const DEFS = {
     modelo: ["Modelo", "El «cerebro» que responde. Solo genera texto: cuando necesita leer un fichero o usar una herramienta, lo pide y la aplicación lo hace. Unos son más potentes; otros, más rápidos y baratos. Cada modelo tiene su carácter: proactividad, verbosidad."],
@@ -122,7 +122,7 @@ dt.hl,dd.hl{color:var(--red)}
     agents: ["AGENTS.md", "El contexto del proyecto, compartido por todo el equipo."],
     mcp: ["MCP", "Conector que permite a la IA trabajar en otro servicio, como Jira. Lo que devuelve entra en el contexto."],
     skill: ["Skill", "Instrucciones guardadas para hacer un tipo de tarea siempre igual. Como una función: puede tener parámetros de entrada y retorna una salida."],
-    aplicacion: ["Aplicación", "El programa que pone a trabajar al modelo: prepara el contexto, hace lo que el modelo pide (leer ficheros, ejecutar comandos, usar MCP) y le devuelve el resultado. Claude Code, Cursor, GitHub Copilot, Codex, OpenCode y Antigravity son aplicaciones. En documentación en inglés la verás como harness."],
+    aplicacion: ["Aplicación", "El programa que pone a trabajar al modelo: prepara el contexto, hace lo que el modelo pide (leer ficheros, ejecutar comandos, usar MCP) y le devuelve el resultado. Claude Code, Cursor, GitHub Copilot, OpenAI Codex, OpenCode y Antigravity son aplicaciones. En documentación en inglés la verás como harness."],
     agente: ["Agente", "El modelo y la aplicación trabajando juntos en varios pasos: el modelo decide qué hacer y la aplicación lo hace, una y otra vez hasta terminar. Cada mensaje tuyo pone en marcha este bucle, aunque la respuesta solo necesite un paso. El texto que lees lo escribe siempre el modelo."],
     sub: ["Subagente", "Un agente al que otro agente le encarga una parte del trabajo. Trabaja con su propio contexto, así no llena el del agente principal."],
     tareas: ["Tareas programadas", "Ejecuciones automáticas a una hora fija."]

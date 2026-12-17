@@ -24,7 +24,7 @@
 
 ## Trabajo autónomo
 
-- **Aplicación:** el programa que pone a trabajar al modelo: prepara el contexto, hace lo que el modelo pide (leer ficheros, ejecutar comandos, usar MCP) y le devuelve el resultado. Claude Code, Cursor, GitHub Copilot, Codex, OpenCode y Antigravity son aplicaciones. En documentación en inglés la verás como *harness*.
+- **Aplicación:** el programa que pone a trabajar al modelo: prepara el contexto, hace lo que el modelo pide (leer ficheros, ejecutar comandos, usar MCP) y le devuelve el resultado. Claude Code, Cursor, GitHub Copilot, OpenAI Codex, OpenCode y Antigravity son aplicaciones. En documentación en inglés la verás como *harness*.
 - **Agente:** el modelo y la aplicación trabajando juntos en varios pasos: el modelo decide qué hacer y la aplicación lo hace, una y otra vez hasta terminar. Cada mensaje tuyo pone en marcha este bucle, aunque la respuesta solo necesite un paso. El texto que lees lo escribe siempre el modelo.
 - **Subagente:** un agente al que otro agente le encarga una parte del trabajo. Trabaja con su propio contexto, así no llena el del agente principal.
 - **Tareas programadas:** ejecuciones automáticas a una hora fija.
