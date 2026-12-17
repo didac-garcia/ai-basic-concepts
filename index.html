@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapa de conceptos de IA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script>document.documentElement.classList.add("wf")</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
 <style>
 /* VOICE: clear teaching board for a live session; calm, exact, no decoration.
@@ -13,6 +15,7 @@
    COLOUR and TYPE: white / black / one grey, signal red only for the section being explained; Archivo.
    LAYOUT: title + section tabs, the map full width, definitions of the current section underneath. */
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--grey:light-dark(#8a8a8a,#8f8f8f);--line:light-dark(#d6d6d6,#333);--card:light-dark(#fff,#161616);--red:light-dark(#e4002b,#ff3355);--redbg:light-dark(#fff1f3,#2a0d13)}
+.wf body{visibility:hidden} /* hidden until Archivo is ready, so the text does not jump when the font swaps in */
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
@@ -235,6 +238,8 @@ dt.hl,dd.hl{color:var(--red)}
   const fit = () => { const k = Math.min(1, wrap.clientWidth / 1280); stage.style.transform = `scale(${k})`; wrap.style.height = 740 * k + "px"; };
   const ro = new ResizeObserver(fit); ro.observe(wrap);
   fit(); render();
+  const show = () => document.documentElement.classList.remove("wf");
+  Promise.race([document.fonts.load("16px Archivo").then(() => document.fonts.ready), new Promise((r) => setTimeout(r, 1500))]).then(show, show);
 }
 </script>
 </body>
