@@ -74,6 +74,9 @@ dt{font-weight:700}dd{margin:0;max-width:70ch}
 dt.hl,dd.hl{color:var(--red)}
 .ctl{display:flex;gap:8px;align-items:center}
 .hint{font-size:13px;color:var(--grey);margin-top:8px}
+.cue{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:10;font:600 14px/1 Archivo,Arial,sans-serif;min-height:40px;padding:0 16px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;border-radius:0}
+.cue:hover{border-color:var(--red)}.cue[hidden]{display:none}
+.cue:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 @media(max-width:900px){.panel{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){dl{grid-template-columns:minmax(0,1fr)}dd{margin-bottom:8px}}
 .stage.overview .edges .dot{opacity:1}
@@ -99,15 +102,16 @@ dt.hl,dd.hl{color:var(--red)}
       </svg>
     </div>
   </div>
-  <section class="panel" aria-live="polite">
+  <section class="panel" id="panel" aria-live="polite">
     <div><h2 id="ptitle"></h2><p id="plead"></p><dl id="pdefs"></dl></div>
-    <div><div class="ctl"><button id="prev" type="button" aria-label="Sección anterior">← Anterior</button><button id="next" type="button" aria-label="Sección siguiente">Siguiente →</button></div><p class="hint">También con las flechas ← → del teclado.<br>Pulsa una pieza para ir a su sección.</p></div>
+    <div><div class="ctl"><button id="prev" type="button" aria-label="Sección anterior">← Anterior</button><button id="next" type="button" aria-label="Sección siguiente">Siguiente →</button></div><p class="hint">También con las flechas ← → del teclado.</p></div>
   </section>
+  <button class="cue" id="cue" type="button" hidden>↓ Explicación de esta sección</button>
 </div>
 <script>
 {
   const STEPS = [
-    { name: "Vista general", lead: "Lo que escribes, junto con lo que la aplicación guarda sobre ti y el proyecto (memoria, instrucciones, archivos), entra en el contexto. El modelo lo lee y responde; tú verificas y corriges. Con MCP puede usar otros servicios, y como agente repite el ciclo en varios pasos: pide una acción, lee el resultado y decide qué hacer después." },
+    { name: "Vista general", lead: "Lo que escribes, junto con lo que la aplicación guarda sobre ti y el proyecto (memoria, instrucciones, archivos), entra en el contexto. El modelo lo lee y responde; tú verificas y corriges. Con MCP puede usar otros servicios, y como agente repite el ciclo en varios pasos: pide una acción, lee el resultado y decide qué hacer después. Pulsa una pieza del mapa o Siguiente para ver qué es cada cosa." },
     { name: "Cómo responde la IA", lead: "De tu situación, el modelo solo sabe lo que hay en el contexto. Si le falta información, puede rellenar huecos con errores dichos con total seguridad." },
     { name: "Comunicarse con la IA", lead: "Cada mensaje, tuyo y del modelo, se suma al contexto. Si algo falla, explica qué está mal y por qué. Si la conversación es muy larga o arrastra temas viejos, empieza una nueva." },
     { name: "Contexto persistente", lead: "Hay contexto que no tienes que repetir: se carga solo en cada conversación." },
@@ -234,11 +238,31 @@ dt.hl,dd.hl{color:var(--red)}
     if (ev.key === "ArrowRight") go(step + 1);
     if (ev.key === "ArrowLeft") go(step - 1);
   });
-  const wrap = document.getElementById("wrap");
-  const fit = () => { const k = Math.min(1, wrap.clientWidth / 1280); stage.style.transform = `scale(${k})`; wrap.style.height = 740 * k + "px"; };
+  const wrap = document.getElementById("wrap"), panel = document.getElementById("panel"), ptitle = document.getElementById("ptitle"), cue = document.getElementById("cue");
+  // Fit the map to the width, and also to the height so the panel title peeks above the fold, but never below 75 %.
+  const MIN_K = 0.75, PEEK = 64; // PEEK: panel margin + rule + padding + title line
+  const fit = () => {
+    const byW = Math.min(1, wrap.clientWidth / 1280);
+    const byH = (innerHeight - (wrap.getBoundingClientRect().top + scrollY) - PEEK) / 740;
+    const k = Math.min(byW, Math.max(MIN_K, byH));
+    stage.style.transform = `scale(${k})`;
+    stage.style.left = (wrap.clientWidth - 1280 * k) / 2 + "px";
+    wrap.style.height = 740 * k + "px";
+  };
   const ro = new ResizeObserver(fit); ro.observe(wrap);
+  addEventListener("resize", fit);
+  // Scroll just enough to show the panel, keeping its top on screen and as much of the map as possible above it.
+  const revealPanel = () => {
+    const r = panel.getBoundingClientRect(), d = Math.min(r.bottom + 24 - innerHeight, r.top - 16);
+    if (d > 0) scrollBy({ top: d, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  };
+  stage.addEventListener("click", (ev) => { if (ev.target.closest(".node, .flabel")) revealPanel(); });
+  stage.addEventListener("keydown", (ev) => { if (ev.target.closest(".node, .flabel") && (ev.key === "Enter" || ev.key === " ")) revealPanel(); });
+  // The cue shows only while the panel title is not fully on screen and still below the fold.
+  new IntersectionObserver(([e]) => { cue.hidden = e.intersectionRatio >= 0.99 || e.boundingClientRect.top < 0; }, { threshold: [0, 0.99] }).observe(ptitle);
+  cue.addEventListener("click", revealPanel);
   fit(); render();
-  const show = () => document.documentElement.classList.remove("wf");
+  const show = () => { document.documentElement.classList.remove("wf"); fit(); };
   Promise.race([document.fonts.load("16px Archivo").then(() => document.fonts.ready), new Promise((r) => setTimeout(r, 1500))]).then(show, show);
 }
 </script>
