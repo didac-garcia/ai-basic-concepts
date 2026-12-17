@@ -23,7 +23,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,"Helv
 header{container-type:inline-size}
 h1{font-size:min(48px,2.8cqi);line-height:1.05;font-stretch:112%;font-weight:800;margin:0 0 6px;white-space:nowrap}
 @media(max-width:900px){h1{font-size:clamp(26px,4vw,34px);white-space:normal;text-wrap:balance}}
-.sub{margin:0;color:var(--grey);max-width:68ch}
+.sub{margin:0;color:var(--grey);max-width:100ch}
 nav{display:flex;flex-wrap:wrap;gap:6px;margin:22px 0 14px}
 nav button,.ctl button{font:600 14px/1 Archivo,Arial,sans-serif;min-height:34px;padding:0 12px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;border-radius:0}
 @media(pointer:coarse){nav button,.ctl button{min-height:44px;padding:0 16px}}
@@ -74,9 +74,6 @@ dt{font-weight:700}dd{margin:0;max-width:70ch}
 dt.hl,dd.hl{color:var(--red)}
 .ctl{display:flex;gap:8px;align-items:center}
 .hint{font-size:13px;color:var(--grey);margin-top:8px}
-.cue{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:10;font:600 14px/1 Archivo,Arial,sans-serif;min-height:40px;padding:0 16px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;border-radius:0}
-.cue:hover{border-color:var(--red)}.cue[hidden]{display:none}
-.cue:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 @media(max-width:900px){.panel{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){dl{grid-template-columns:minmax(0,1fr)}dd{margin-bottom:8px}}
 .stage.overview .edges .dot{opacity:1}
@@ -87,7 +84,7 @@ dt.hl,dd.hl{color:var(--red)}
 <div class="band">
   <header>
     <h1>Cómo trabaja la IA: contexto, modelo y herramientas</h1>
-    <p class="sub">Avanza por secciones para ver cómo encaja cada pieza.</p>
+    <p class="sub">Avanza por secciones para ver cómo encaja cada pieza. Debajo del mapa se explica cada sección.</p>
   </header>
   <nav id="tabs" aria-label="Secciones"></nav>
   <div class="wrap" id="wrap">
@@ -106,7 +103,6 @@ dt.hl,dd.hl{color:var(--red)}
     <div><h2 id="ptitle"></h2><p id="plead"></p><dl id="pdefs"></dl></div>
     <div><div class="ctl"><button id="prev" type="button" aria-label="Sección anterior">← Anterior</button><button id="next" type="button" aria-label="Sección siguiente">Siguiente →</button></div><p class="hint">También con las flechas ← → del teclado.</p></div>
   </section>
-  <button class="cue" id="cue" type="button" hidden>↓ Explicación de esta sección</button>
 </div>
 <script>
 {
@@ -238,7 +234,7 @@ dt.hl,dd.hl{color:var(--red)}
     if (ev.key === "ArrowRight") go(step + 1);
     if (ev.key === "ArrowLeft") go(step - 1);
   });
-  const wrap = document.getElementById("wrap"), panel = document.getElementById("panel"), ptitle = document.getElementById("ptitle"), cue = document.getElementById("cue");
+  const wrap = document.getElementById("wrap"), panel = document.getElementById("panel");
   // Fit the map to the width, and also to the height so the panel title peeks above the fold, but never below 75 %.
   const MIN_K = 0.75, PEEK = 64; // PEEK: panel margin + rule + padding + title line
   const fit = () => {
@@ -258,9 +254,6 @@ dt.hl,dd.hl{color:var(--red)}
   };
   stage.addEventListener("click", (ev) => { if (ev.target.closest(".node, .flabel")) revealPanel(); });
   stage.addEventListener("keydown", (ev) => { if (ev.target.closest(".node, .flabel") && (ev.key === "Enter" || ev.key === " ")) revealPanel(); });
-  // The cue shows only while the panel title is not fully on screen and still below the fold.
-  new IntersectionObserver(([e]) => { cue.hidden = e.intersectionRatio >= 0.99 || e.boundingClientRect.top < 0; }, { threshold: [0, 0.99] }).observe(ptitle);
-  cue.addEventListener("click", revealPanel);
   fit(); render();
   const show = () => { document.documentElement.classList.remove("wf"); fit(); };
   Promise.race([document.fonts.load("16px Archivo").then(() => document.fonts.ready), new Promise((r) => setTimeout(r, 1500))]).then(show, show);
