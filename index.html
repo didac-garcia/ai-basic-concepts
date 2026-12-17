@@ -42,10 +42,10 @@ button:focus-visible,.node:focus-visible,.flabel:focus-visible{outline:3px solid
 .edges g.on .dot{opacity:1}
 .edges g.past{opacity:.4}.edges g.future{opacity:.06}
 .frame{position:absolute;border:1.5px solid var(--line);z-index:0;transition:opacity .3s}
-.frame span{position:absolute;left:12px;top:8px;font:700 13px Archivo,Arial,sans-serif;color:var(--grey)}
-.frame.agentf{border:2px dashed var(--grey)}.frame.agentf span{color:var(--ink)}
+.frame>span{position:absolute;left:12px;top:8px;font:700 13px Archivo,Arial,sans-serif;color:var(--grey)}
+.frame.agentf{border:2px dashed var(--grey)}.frame.agentf>span{color:var(--ink)}
 .stage.loopstep [data-loop].past{opacity:1}.stage.loopstep .edges g[data-loop] .dot{opacity:1}
-.frame.agentf.on{border-color:var(--red)}.frame.agentf.on span{color:var(--red)}
+.frame.agentf.on{border-color:var(--red)}.frame.agentf.on>span{color:var(--red)}
 .mini{display:flex;gap:6px;margin-top:6px}.mini span{font-size:12px;line-height:1.2;border:1.5px solid var(--line);padding:3px 6px}
 .node{position:absolute;z-index:1;background:var(--card);border:2px solid var(--ink);padding:8px 12px;cursor:pointer;display:flex;flex-direction:column;justify-content:center;transition:opacity .3s,border-color .3s,box-shadow .3s}
 .node b{font-size:17px;line-height:1.15;font-weight:700}
@@ -85,7 +85,7 @@ dt.hl,dd.hl{color:var(--red)}
   </header>
   <nav id="tabs" aria-label="Secciones"></nav>
   <div class="wrap" id="wrap">
-    <div class="stage" id="stage" role="img" aria-label="Lo que escribes, la memoria, AGENTS.md, las skills y lo que devuelven los MCP entran en el contexto; el modelo lee el contexto y genera una respuesta que hay que verificar. El modelo usa MCP para actuar en otras aplicaciones Un agente, como Claude Code, repite en bucle contexto, modelo y herramientas hasta terminar; puede delegar en subagentes con su propio contexto.">
+    <div class="stage" id="stage" role="img" aria-label="Lo que escribes, la memoria, AGENTS.md, las skills y lo que devuelven los MCP entran en el contexto; el modelo lee el contexto y genera una respuesta que hay que verificar. El modelo pide herramientas y la aplicación las usa, con MCP para actuar en otros servicios. Un agente es el modelo más la aplicación, como Claude Code, que repiten en bucle contexto, modelo y herramientas hasta terminar; puede delegar en subagentes con su propio contexto.">
       <svg class="edges" id="edges" viewBox="0 0 1280 740" aria-hidden="true">
         <defs>
           <marker id="a-ink" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0L10,5L0,10z" style="fill:var(--ink)"/></marker>
@@ -104,15 +104,15 @@ dt.hl,dd.hl{color:var(--red)}
 <script>
 {
   const STEPS = [
-    { name: "Vista general", lead: "Lo que escribes y lo que la IA ya sabe de ti y del proyecto entra en el contexto. El modelo lee todo el contexto y responde; tú verificas y corriges. Con MCP actúa en otras aplicaciones y como agente trabaja en varios pasos." },
+    { name: "Vista general", lead: "Lo que escribes y lo que la IA ya sabe de ti y del proyecto entra en el contexto. El modelo lee todo el contexto y responde; tú verificas y corriges. Con MCP actúa en otros servicios y como agente trabaja en varios pasos." },
     { name: "Cómo responde la IA", lead: "El modelo solo ve lo que hay en su contexto, y su respuesta puede contener errores dichos con total seguridad." },
     { name: "Comunicarse con la IA", lead: "Tus mensajes entran en el contexto. Si algo falla, corrige; si el contexto está lleno o arrastra temas viejos, empieza de nuevo." },
     { name: "Contexto persistente", lead: "Hay contexto que no tienes que repetir: se carga solo en cada conversación." },
-    { name: "Capacidades", lead: "Las skills le dan a la IA formas fijas de hacer tareas; los MCP le dan acceso a otras aplicaciones, y lo que devuelven entra en el contexto." },
-    { name: "Trabajo autónomo", lead: "Un agente hace trabajar al modelo en bucle, paso a paso, sin que tengas que escribir cada mensaje." }
+    { name: "Capacidades", lead: "Las skills le dan a la IA formas fijas de hacer tareas; los MCP le dan acceso a otros servicios, y lo que devuelven entra en el contexto." },
+    { name: "Trabajo autónomo", lead: "Un agente es el modelo y la aplicación trabajando en bucle: el modelo decide y la aplicación ejecuta, sin que tengas que escribir cada mensaje." }
   ];
   const DEFS = {
-    modelo: ["Modelo", "El «cerebro» que responde. Unos son más potentes; otros, más rápidos y baratos. Cada modelo tiene su carácter: proactividad, verbosidad."],
+    modelo: ["Modelo", "El «cerebro» que responde. Solo genera texto: cuando necesita leer un fichero o usar una herramienta, lo pide y la aplicación lo hace. Unos son más potentes; otros, más rápidos y baratos. Cada modelo tiene su carácter: proactividad, verbosidad."],
     contexto: ["Contexto", "Todo lo que la IA tiene delante en una conversación. Es limitado; si se llena, empeora."],
     aluc: ["Alucinación", "Cuando la IA se inventa algo con total seguridad. Por eso hay que verificar."],
     prompt: ["Prompt", "La petición. Mejor con contexto, objetivo, formato y ejemplos."],
@@ -120,9 +120,10 @@ dt.hl,dd.hl{color:var(--red)}
     nueva: ["Conversación nueva", "Empezar limpio para no arrastrar contexto viejo. La memoria y AGENTS.md se vuelven a cargar solos. En Claude Code: /clear; /compact resume la conversación en lugar de vaciarla."],
     memoria: ["Memoria", "Lo que la IA recuerda de ti entre conversaciones."],
     agents: ["AGENTS.md", "El contexto del proyecto, compartido por todo el equipo."],
-    mcp: ["MCP", "Conector que permite a la IA trabajar en otra aplicación, como Jira. Lo que devuelve entra en el contexto."],
+    mcp: ["MCP", "Conector que permite a la IA trabajar en otro servicio, como Jira. Lo que devuelve entra en el contexto."],
     skill: ["Skill", "Instrucciones guardadas para hacer un tipo de tarea siempre igual. Como una función: puede tener parámetros de entrada y retorna una salida."],
-    agente: ["Agente", "La IA trabajando en varios pasos por su cuenta. Claude Code y el modo Agent de Cursor son agentes: cada mensaje tuyo pone en marcha este bucle, aunque la respuesta solo necesite un paso. El texto que lees lo escribe siempre el modelo."],
+    aplicacion: ["Aplicación", "El programa que pone a trabajar al modelo: prepara el contexto, hace lo que el modelo pide (leer ficheros, ejecutar comandos, usar MCP) y le devuelve el resultado. Claude Code y Cursor son aplicaciones. En documentación en inglés la verás como harness."],
+    agente: ["Agente", "El modelo y la aplicación trabajando juntos en varios pasos: el modelo decide qué hacer y la aplicación lo hace, una y otra vez hasta terminar. Cada mensaje tuyo pone en marcha este bucle, aunque la respuesta solo necesite un paso. El texto que lees lo escribe siempre el modelo."],
     sub: ["Subagente", "Un agente al que otro agente le encarga una parte del trabajo. Trabaja con su propio contexto, así no llena el del agente principal."],
     tareas: ["Tareas programadas", "Ejecuciones automáticas a una hora fija."]
   };
@@ -137,15 +138,15 @@ dt.hl,dd.hl{color:var(--red)}
     modelo:   { x: 720,  y: 300, w: 220, h: 120, s: 1, loop: 1, t: "Modelo", d: "el «cerebro» que responde", big: 1 },
     respuesta:{ x: 1030, y: 310, w: 210, h: 100, s: 1, loop: 1, t: "Respuesta", d: "lo que te devuelve" },
     aluc:     { x: 1030, y: 450, w: 170, h: 54,  s: 1, t: "Alucinación", d: "falso pero convincente", warn: 1 },
-    mcp:      { x: 720,  y: 560, w: 220, h: 70,  s: 4, loop: 1, t: "MCP", d: "conector a otra aplicación" },
-    apps:     { x: 1030, y: 560, w: 210, h: 70,  s: 4, t: "Jira, GitHub…", d: "otras aplicaciones" },
+    mcp:      { x: 720,  y: 560, w: 220, h: 70,  s: 4, loop: 1, t: "MCP", d: "conector a otro servicio" },
+    apps:     { x: 1030, y: 560, w: 210, h: 70,  s: 4, t: "Jira, GitHub…", d: "otros servicios" },
     tareas:   { x: 1030, y: 30,  w: 210, h: 60,  s: 5, t: "Tareas programadas", d: "a una hora fija" },
     sub:      { x: 1030, y: 140, w: 210, h: 110, s: 5, t: "Subagente", d: "recibe parte del trabajo" }
   };
   const FRAMES = [
     { x: 30, y: 70, w: 270, h: 196, s: 2, t: "Tú escribes" },
     { x: 30, y: 380, w: 270, h: 196, s: 3, t: "Se carga solo" },
-    { x: 362, y: 44, w: 598, h: 632, s: 5, cls: "agentf", k: "agente", t: "Agente (Claude Code, modo Agent de Cursor)" }
+    { x: 362, y: 44, w: 598, h: 632, s: 5, cls: "agentf", links: [["agente", "Agente"], " = modelo + ", ["aplicacion", "aplicación"], " (Claude Code, Cursor)"] }
   ];
   const AF = FRAMES[2];
   const CTX_ITEMS = [["Tus mensajes", 2], ["Respuestas anteriores", 1], ["Memoria", 3], ["AGENTS.md", 3], ["Skills en uso", 4], ["Lo que devuelven los MCP", 4]];
@@ -161,7 +162,7 @@ dt.hl,dd.hl{color:var(--red)}
     { k: "inventa", s: 1, cls: "dash", pts: [[cx(N.aluc), bottom(N.respuesta)], [cx(N.aluc), N.aluc.y]], label: "a veces", lx: cx(N.aluc) + 10, ly: 434, a: "start" },
     // Every response gets checked, not only hallucinations: the loop leaves Respuesta by its right edge.
     { k: "verifica", s: 2, cls: "dash", pts: [[right(N.respuesta), cy(N.respuesta)], [1262, cy(N.respuesta)], [1262, 708], [18, 708], [18, cy(N.feedback)], [N.feedback.x, cy(N.feedback)]], label: "verificas y corriges", lx: 660, ly: 700 },
-    { k: "usa", s: 4, loop: 1, pts: [[cx(N.modelo), bottom(N.modelo)], [cx(N.mcp), N.mcp.y]], label: "usa herramientas", lx: cx(N.mcp) + 10, ly: 494, a: "start" },
+    { k: "usa", s: 4, loop: 1, pts: [[cx(N.modelo), bottom(N.modelo)], [cx(N.mcp), N.mcp.y]], label: "pide herramientas", lx: cx(N.mcp) + 10, ly: 494, a: "start" },
     // MCP calls the app (solid, upper) and the app sends data back (dashed, lower); labels sit between the agent frame and the app.
     { k: "actua", s: 4, pts: [[right(N.mcp), N.apps.y + 20], [N.apps.x, N.apps.y + 20]], label: "actúa en", lx: (right(AF) + N.apps.x) / 2, ly: N.apps.y + 11 },
     { k: "datos", s: 4, cls: "dash", pts: [[N.apps.x, bottom(N.apps) - 18], [right(N.mcp), bottom(N.apps) - 18]], label: "datos", lx: (right(AF) + N.apps.x) / 2, ly: bottom(N.apps) - 3 },
@@ -175,7 +176,7 @@ dt.hl,dd.hl{color:var(--red)}
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
   const stage = document.getElementById("stage"), svg = document.getElementById("edges");
   const box = (n) => `left:${n.x}px;top:${n.y}px;width:${n.w}px;height:${n.h}px`;
-  stage.insertAdjacentHTML("beforeend", FRAMES.map((f) => `<div class="frame${f.cls ? " " + f.cls : ""}" data-s="${f.s}" style="${box(f)}"><span${f.k ? ` class="flabel" data-k="${f.k}" tabindex="0" role="button"` : ""}>${esc(f.t)}</span></div>`).join(""));
+  stage.insertAdjacentHTML("beforeend", FRAMES.map((f) => `<div class="frame${f.cls ? " " + f.cls : ""}" data-s="${f.s}" style="${box(f)}"><span>${f.links ? f.links.map((p) => typeof p === "string" ? esc(p) : `<span class="flabel" data-k="${p[0]}" tabindex="0" role="button">${esc(p[1])}</span>`).join("") : esc(f.t)}</span></div>`).join(""));
   stage.insertAdjacentHTML("beforeend", Object.entries(N).map(([k, n]) => {
     if (k === "contexto") {
       return `<div class="node ctx" id="n-contexto" data-k="contexto" data-s="1" tabindex="0" style="${box(n)}"><b style="font-size:24px;font-weight:800;font-stretch:112%">Contexto</b><small>lo que la IA tiene delante en esta conversación</small><ul>${CTX_ITEMS.map(([t, s]) => `<li data-s="${s}">${esc(t)}</li>`).join("")}</ul><div class="meter"><i></i><small>Espacio limitado: si se llena, empeora</small></div></div>`;
@@ -194,7 +195,7 @@ dt.hl,dd.hl{color:var(--red)}
   const tabs = document.getElementById("tabs");
   tabs.innerHTML = STEPS.map((s, i) => `<button type="button" data-i="${i}">${esc(s.name)}</button>`).join("");
   let step = 0, focusKey = null;
-  const SECTION_KEYS = [[], ["modelo", "contexto", "aluc"], ["prompt", "feedback", "nueva"], ["memoria", "agents"], ["mcp", "skill"], ["agente", "sub", "tareas"]];
+  const SECTION_KEYS = [[], ["modelo", "contexto", "aluc"], ["prompt", "feedback", "nueva"], ["memoria", "agents"], ["mcp", "skill"], ["aplicacion", "agente", "sub", "tareas"]];
   function render() {
     stage.classList.toggle("overview", step === 0);
     stage.classList.toggle("loopstep", step === 5);
